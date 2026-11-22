@@ -1,0 +1,34 @@
+# Render Infrastructure as Code Blueprint
+# https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: vms-backend
+    env: docker
+    rootDir: vms_backend
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /api/hello
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: vms-postgres
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: vms-postgres
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: vms-postgres
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 8080
+
+databases:
+  - name: vms-postgres
+    databaseName: vmsdb
+    user: vms_user
+    plan: free
