@@ -13,12 +13,12 @@ class StorageService {
       return _envApiUrl.trim();
     }
     if (kIsWeb) {
-      return 'http://localhost:8080';
+      return 'https://vms-backend-qfgi.onrender.com';
     }
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:8080';
     }
-    return 'http://localhost:8080';
+    return 'https://vms-backend-qfgi.onrender.com';
   }
 
   static Future<void> saveAuth({required String token, required String username}) async {

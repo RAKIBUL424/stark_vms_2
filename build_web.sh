@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-RENDER_URL="${1:-http://localhost:8080}"
+RENDER_URL="${1:-https://vms-backend-qfgi.onrender.com}"
 echo "=========================================="
 echo " Building Stark VMS Flutter Web Production"
 echo " Backend Target: $RENDER_URL"

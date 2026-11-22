@@ -1,7 +1,15 @@
 [build]
   publish = "build/web"
-  command = "flutter build web --release"
+  command = "flutter build web --release --dart-define=API_URL=https://vms-backend-qfgi.onrender.com"
 
+# Reverse-proxy /api calls to backend on Render
+[[redirects]]
+  from = "/api/*"
+  to = "https://vms-backend-qfgi.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# SPA Fallback routing for Flutter Web
 [[redirects]]
   from = "/*"
   to = "/index.html"
