@@ -10,18 +10,10 @@ services:
     plan: free
     healthCheckPath: /api/hello
     envVars:
-      - key: SPRING_DATASOURCE_URL
+      - key: DATABASE_URL
         fromDatabase:
           name: vms-postgres
           property: connectionString
-      - key: SPRING_DATASOURCE_USERNAME
-        fromDatabase:
-          name: vms-postgres
-          property: user
-      - key: SPRING_DATASOURCE_PASSWORD
-        fromDatabase:
-          name: vms-postgres
-          property: password
       - key: JWT_SECRET
         generateValue: true
       - key: PORT
