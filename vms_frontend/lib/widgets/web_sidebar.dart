@@ -8,6 +8,7 @@ class WebSidebar extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final bool isDarkMode;
   final bool isBackendOnline;
+  final int docAlertCount;
 
   const WebSidebar({
     super.key,
@@ -18,6 +19,7 @@ class WebSidebar extends StatelessWidget {
     required this.onToggleTheme,
     required this.isDarkMode,
     required this.isBackendOnline,
+    this.docAlertCount = 0,
   });
 
   @override
@@ -26,10 +28,13 @@ class WebSidebar extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final navItems = [
-      {'icon': Icons.dashboard_rounded, 'label': 'Dashboard'},
-      {'icon': Icons.directions_car_filled_rounded, 'label': 'Fleet Inventory'},
-      {'icon': Icons.pie_chart_rounded, 'label': 'Analytics'},
-      {'icon': Icons.dns_rounded, 'label': 'Server Status'},
+      {'icon': Icons.dashboard_rounded, 'label': 'Dashboard', 'badge': 0},
+      {'icon': Icons.directions_car_filled_rounded, 'label': 'Fleet Inventory', 'badge': 0},
+      {'icon': Icons.badge_rounded, 'label': 'Drivers', 'badge': 0},
+      {'icon': Icons.folder_copy_rounded, 'label': 'Documents', 'badge': docAlertCount},
+      {'icon': Icons.build_rounded, 'label': 'Maintenance', 'badge': 0},
+      {'icon': Icons.pie_chart_rounded, 'label': 'Analytics', 'badge': 0},
+      {'icon': Icons.dns_rounded, 'label': 'Server Status', 'badge': 0},
     ];
 
     return Container(
@@ -46,7 +51,6 @@ class WebSidebar extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Brand Logo Box
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             child: Row(
@@ -92,7 +96,6 @@ class WebSidebar extends StatelessWidget {
           const Divider(height: 1),
           const SizedBox(height: 12),
 
-          // Navigation Links
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -101,6 +104,7 @@ class WebSidebar extends StatelessWidget {
               itemBuilder: (context, i) {
                 final item = navItems[i];
                 final isSelected = selectedIndex == i;
+                final badgeCount = item['badge'] as int;
 
                 return InkWell(
                   onTap: () => onSelectIndex(i),
@@ -126,16 +130,34 @@ class WebSidebar extends StatelessWidget {
                               : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
                         ),
                         const SizedBox(width: 12),
-                        Text(
-                          item['label'] as String,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                            color: isSelected
-                                ? theme.colorScheme.primary
-                                : (isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155)),
+                        Expanded(
+                          child: Text(
+                            item['label'] as String,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                              color: isSelected
+                                  ? theme.colorScheme.primary
+                                  : (isDark ? const Color(0xFFE2E8F0) : const Color(0xFF334155)),
+                            ),
                           ),
                         ),
+                        if (badgeCount > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE11D48),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              '$badgeCount',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -144,7 +166,6 @@ class WebSidebar extends StatelessWidget {
             ),
           ),
 
-          // Server Status Pill
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Container(
@@ -185,7 +206,6 @@ class WebSidebar extends StatelessWidget {
 
           const Divider(height: 1),
 
-          // User Profile Card & Actions
           Container(
             padding: const EdgeInsets.all(16),
             child: Row(

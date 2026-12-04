@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import '../models/driver.dart';
+import '../models/enums.dart';
 import '../models/vehicle.dart';
+import '../services/api_service.dart';
 
 class VehicleFormDialog extends StatefulWidget {
   final Vehicle? initialVehicle;
@@ -21,6 +24,10 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
   late TextEditingController _makeCtrl;
   late TextEditingController _modelCtrl;
   late TextEditingController _yearCtrl;
+  late VehicleStatus _status;
+  int? _selectedDriverId;
+  List<DriverSummary> _drivers = [];
+  bool _loadingDrivers = true;
   bool _isSaving = false;
   String? _errorMessage;
 
@@ -33,10 +40,6 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     'Hyundai',
     'Mercedes',
     'Audi',
-    'Chevrolet',
-    'Nissan',
-    'Kia',
-    'Volkswagen',
   ];
 
   @override
@@ -47,6 +50,26 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     _makeCtrl = TextEditingController(text: v?.make ?? '');
     _modelCtrl = TextEditingController(text: v?.model ?? '');
     _yearCtrl = TextEditingController(text: v != null ? '${v.vehicleYear}' : '${DateTime.now().year}');
+    _status = v?.status ?? VehicleStatus.ACTIVE;
+    _selectedDriverId = v?.driver?.id ?? v?.driverId;
+    _loadDrivers();
+  }
+
+  Future<void> _loadDrivers() async {
+    try {
+      final list = await ApiService.instance.getAllDriversList();
+      if (mounted) {
+        setState(() {
+          _drivers = list;
+          _loadingDrivers = false;
+          if (_selectedDriverId != null && !_drivers.any((d) => d.id == _selectedDriverId)) {
+            _selectedDriverId = null;
+          }
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingDrivers = false);
+    }
   }
 
   @override
@@ -72,6 +95,8 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
       make: _makeCtrl.text.trim(),
       model: _modelCtrl.text.trim(),
       vehicleYear: int.parse(_yearCtrl.text.trim()),
+      status: _status,
+      driverId: _selectedDriverId,
     );
 
     try {
@@ -97,7 +122,7 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
+        constraints: const BoxConstraints(maxWidth: 540),
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Form(
@@ -106,7 +131,6 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Header
                 Row(
                   children: [
                     Container(
@@ -132,7 +156,7 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
                           ),
                           Text(
                             isEditing
-                                ? 'Modify vehicle registration and technical details'
+                                ? 'Modify registration, status, and assigned driver'
                                 : 'Add a new vehicle to the Stark fleet inventory',
                             style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey),
                           ),
@@ -146,9 +170,9 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
-                if (_errorMessage != null) ...[
+                if (_errorMessage != null)
                   Container(
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 16),
@@ -170,31 +194,59 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
                       ],
                     ),
                   ),
-                ],
 
-                // Vehicle Number
-                TextFormField(
-                  controller: _numberCtrl,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'Vehicle Plate / Reg Number *',
-                    hintText: 'e.g. STK-2024-01 or ABC-1234',
-                    prefixIcon: Icon(Icons.tag_rounded),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Vehicle number is required';
-                    }
-                    if (value.trim().length > 50) {
-                      return 'Must be 50 characters or fewer';
-                    }
-                    return null;
-                  },
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextFormField(
+                        controller: _numberCtrl,
+                        textCapitalization: TextCapitalization.characters,
+                        decoration: const InputDecoration(
+                          labelText: 'Vehicle Plate / Number *',
+                          hintText: 'e.g. STK-2024-01',
+                          prefixIcon: Icon(Icons.tag_rounded),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Vehicle number is required';
+                          }
+                          if (value.trim().length > 50) {
+                            return 'Must be 50 characters or fewer';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: DropdownButtonFormField<VehicleStatus>(
+                        value: _status,
+                        decoration: const InputDecoration(labelText: 'Fleet Status'),
+                        items: VehicleStatus.values
+                            .map((s) => DropdownMenuItem(
+                                  value: s,
+                                  child: Row(
+                                    children: [
+                                      Icon(s.icon, size: 16, color: s.color),
+                                      const SizedBox(width: 6),
+                                      Text(s.label, style: const TextStyle(fontSize: 13)),
+                                    ],
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: (v) {
+                          if (v != null) setState(() => _status = v);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 16),
 
-                // Make
                 TextFormField(
                   controller: _makeCtrl,
                   decoration: const InputDecoration(
@@ -212,11 +264,10 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
 
                 const SizedBox(height: 8),
 
-                // Quick Make Suggestions Chips
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
-                  children: _popularMakes.take(7).map((make) {
+                  children: _popularMakes.map((make) {
                     return ActionChip(
                       label: Text(make, style: const TextStyle(fontSize: 12)),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -232,7 +283,6 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
 
                 const SizedBox(height: 16),
 
-                // Model & Year Row
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -280,9 +330,30 @@ class _VehicleFormDialogState extends State<VehicleFormDialog> {
                   ],
                 ),
 
+                const SizedBox(height: 16),
+
+                DropdownButtonFormField<int?>(
+                  value: _selectedDriverId,
+                  decoration: InputDecoration(
+                    labelText: 'Assigned Driver (Optional)',
+                    prefixIcon: const Icon(Icons.badge_rounded),
+                    helperText: _loadingDrivers ? 'Loading drivers...' : null,
+                  ),
+                  items: [
+                    const DropdownMenuItem<int?>(
+                      value: null,
+                      child: Text('Unassigned', style: TextStyle(color: Colors.grey)),
+                    ),
+                    ..._drivers.map((d) => DropdownMenuItem<int?>(
+                          value: d.id,
+                          child: Text('${d.name} (${d.licenseNumber})', overflow: TextOverflow.ellipsis),
+                        )),
+                  ],
+                  onChanged: (val) => setState(() => _selectedDriverId = val),
+                ),
+
                 const SizedBox(height: 24),
 
-                // Actions
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [

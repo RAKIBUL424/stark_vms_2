@@ -47,48 +47,35 @@ class VehicleDataTable extends StatelessWidget {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 860),
+            constraints: const BoxConstraints(minWidth: 1020),
             child: DataTable(
               headingRowColor: WidgetStateProperty.all(
                 isDark ? const Color(0xFF1E293B) : const Color(0xFFF8FAFC),
               ),
-              dataRowMaxHeight: 64,
-              horizontalMargin: 20,
-              columnSpacing: 24,
+              dataRowMaxHeight: 68,
+              horizontalMargin: 18,
+              columnSpacing: 20,
               columns: const [
-                DataColumn(label: Text('ID', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                DataColumn(label: Text('PLATE / REGISTRATION', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                DataColumn(label: Text('MAKE & MODEL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                DataColumn(label: Text('MODEL YEAR', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                DataColumn(label: Text('FLEET STATUS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
-                DataColumn(label: Text('ACTIONS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12))),
+                DataColumn(label: Text('VEHICLE NO', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('MAKE & MODEL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('YEAR', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('STATUS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('ASSIGNED DRIVER', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('DOCS & EXPIRY', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('MAINTENANCE', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
+                DataColumn(label: Text('ACTIONS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11))),
               ],
               rows: vehicles.map((v) {
                 final brandColor = _getMakeColor(v.make);
 
                 return DataRow(
                   cells: [
-                    // ID
-                    DataCell(
-                      Text(
-                        '#${v.id ?? "-"}',
-                        style: TextStyle(
-                          color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                          fontSize: 13,
-                        ),
-                      ),
-                    ),
-
-                    // Registration Plate
                     DataCell(
                       InkWell(
                         onTap: () {
                           Clipboard.setData(ClipboardData(text: v.vehicleNumber));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Plate number copied'),
-                              duration: Duration(seconds: 1),
-                            ),
+                            const SnackBar(content: Text('Vehicle number copied'), duration: Duration(seconds: 1)),
                           );
                         },
                         borderRadius: BorderRadius.circular(8),
@@ -112,7 +99,6 @@ class VehicleDataTable extends StatelessWidget {
                                   fontFamily: 'monospace',
                                   fontWeight: FontWeight.bold,
                                   fontSize: 13,
-                                  letterSpacing: 1.0,
                                 ),
                               ),
                             ],
@@ -120,95 +106,116 @@ class VehicleDataTable extends StatelessWidget {
                         ),
                       ),
                     ),
-
-                    // Make & Model
                     DataCell(
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircleAvatar(
-                            radius: 14,
-                            backgroundColor: brandColor.withOpacity(0.15),
-                            child: Text(
-                              v.make.isNotEmpty ? v.make[0].toUpperCase() : 'V',
-                              style: TextStyle(
-                                color: brandColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                v.model,
-                                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-                              ),
-                              Text(
-                                v.make,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Year
-                    DataCell(
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: Text(
-                          '${v.vehicleYear}',
-                          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                        ),
-                      ),
-                    ),
-
-                    // Status
-                    DataCell(
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: Colors.green.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Row(
+                      InkWell(
+                        onTap: () => onView(v),
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.check_circle_rounded, color: Colors.green, size: 12),
-                            SizedBox(width: 4),
-                            Text(
-                              'Active Fleet',
-                              style: TextStyle(
-                                color: Colors.green,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 11,
+                            CircleAvatar(
+                              radius: 14,
+                              backgroundColor: brandColor.withOpacity(0.15),
+                              child: Text(
+                                v.make.isNotEmpty ? v.make[0].toUpperCase() : 'V',
+                                style: TextStyle(color: brandColor, fontWeight: FontWeight.bold, fontSize: 12),
                               ),
+                            ),
+                            const SizedBox(width: 10),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(v.model, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                Text(
+                                  v.make,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
-
-                    // Actions
+                    DataCell(
+                      Text('${v.vehicleYear}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    ),
+                    DataCell(
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: v.status.color.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(v.status.icon, color: v.status.color, size: 13),
+                            const SizedBox(width: 4),
+                            Text(
+                              v.status.label,
+                              style: TextStyle(color: v.status.color, fontWeight: FontWeight.w600, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    DataCell(
+                      v.driver != null
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(v.driver!.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                                Text(v.driver!.phone, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                              ],
+                            )
+                          : const Text('Unassigned', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    ),
+                    DataCell(
+                      InkWell(
+                        onTap: () => onView(v),
+                        child: Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: [
+                            _miniBadge('${v.documentCount} docs', Colors.blueGrey),
+                            if (v.expiredDocumentCount > 0)
+                              _miniBadge('${v.expiredDocumentCount} exp', const Color(0xFFE11D48)),
+                            if (v.expiringSoonDocumentCount > 0)
+                              _miniBadge('${v.expiringSoonDocumentCount} soon', const Color(0xFFD97706)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    DataCell(
+                      InkWell(
+                        onTap: () => onView(v),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              '${v.maintenanceCount} logs',
+                              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                            ),
+                            Text(
+                              '\$${v.totalMaintenanceCost.toStringAsFixed(0)}',
+                              style: const TextStyle(fontSize: 11, color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                     DataCell(
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.visibility_outlined, size: 18),
-                            tooltip: 'View Full Specs',
+                            tooltip: 'Manage Vehicle, Docs & Maintenance',
                             onPressed: () => onView(v),
                           ),
                           IconButton(
@@ -230,6 +237,20 @@ class VehicleDataTable extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _miniBadge(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold),
       ),
     );
   }

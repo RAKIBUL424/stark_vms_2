@@ -38,32 +38,23 @@ class VehicleCard extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: theme.cardTheme.color,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isDark ? const Color(0xFF26334D) : const Color(0xFFE2E8F0),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Top Row: Registration Tag Badge & Quick Options
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Plate style tag
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(8),
@@ -71,84 +62,65 @@ class VehicleCard extends StatelessWidget {
                       color: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
                     ),
                   ),
+                  child: Text(
+                    vehicle.vehicleNumber,
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: vehicle.status.color.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
-                        Icons.tag_rounded,
-                        size: 14,
-                        color: isDark ? Colors.white70 : Colors.black87,
-                      ),
+                      Icon(vehicle.status.icon, size: 12, color: vehicle.status.color),
                       const SizedBox(width: 4),
                       Text(
-                        vehicle.vehicleNumber,
+                        vehicle.status.label,
                         style: TextStyle(
-                          fontFamily: 'monospace',
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
-                          fontSize: 13,
-                          color: isDark ? Colors.white : Colors.black87,
+                          color: vehicle.status.color,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 11,
                         ),
                       ),
                     ],
                   ),
                 ),
-
-                // Year badge
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: brandColor.withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    '${vehicle.vehicleYear}',
-                    style: TextStyle(
-                      color: brandColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
               ],
             ),
 
-            const SizedBox(height: 14),
-
-            // Vehicle Title
             Row(
               children: [
                 CircleAvatar(
-                  radius: 20,
+                  radius: 18,
                   backgroundColor: brandColor.withOpacity(0.15),
                   child: Text(
-                    vehicle.make.isNotEmpty ? vehicle.make.substring(0, 1).toUpperCase() : 'V',
-                    style: TextStyle(
-                      color: brandColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
+                    vehicle.make.isNotEmpty ? vehicle.make[0].toUpperCase() : 'V',
+                    style: TextStyle(color: brandColor, fontWeight: FontWeight.bold, fontSize: 15),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        vehicle.make,
+                        '${vehicle.make} • ${vehicle.vehicleYear}',
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 12,
                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
                         ),
                       ),
                       Text(
                         vehicle.model,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -158,36 +130,85 @@ class VehicleCard extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 16),
-            const Divider(height: 1),
-            const SizedBox(height: 10),
-
-            // Action Buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            // Driver & Alerts Summary
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text('Edit'),
-                  style: TextButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    visualDensity: VisualDensity.compact,
-                  ),
+                Row(
+                  children: [
+                    const Icon(Icons.badge_outlined, size: 14, color: Colors.grey),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        vehicle.driver != null ? vehicle.driver!.name : 'No driver assigned',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: vehicle.driver != null ? null : Colors.grey,
+                          fontWeight: vehicle.driver != null ? FontWeight.w500 : FontWeight.normal,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 4),
-                IconButton(
-                  onPressed: onDelete,
-                  icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                  color: Colors.redAccent,
-                  tooltip: 'Delete vehicle',
-                  visualDensity: VisualDensity.compact,
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  children: [
+                    _pill('${vehicle.documentCount} Docs', Colors.blueGrey),
+                    if (vehicle.expiredDocumentCount > 0)
+                      _pill('${vehicle.expiredDocumentCount} Expired', const Color(0xFFE11D48)),
+                    if (vehicle.expiringSoonDocumentCount > 0)
+                      _pill('${vehicle.expiringSoonDocumentCount} Soon', const Color(0xFFD97706)),
+                    _pill('${vehicle.maintenanceCount} Maint.', const Color(0xFF2563EB)),
+                  ],
+                ),
+              ],
+            ),
+
+            const Divider(height: 1),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: onTap,
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  child: const Text('Details'),
+                ),
+                Row(
+                  children: [
+                    IconButton(
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit_outlined, size: 18),
+                      tooltip: 'Edit',
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    IconButton(
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      color: Colors.redAccent,
+                      tooltip: 'Delete',
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
                 ),
               ],
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _pill(String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w600)),
     );
   }
 }
