@@ -13,7 +13,7 @@ class StorageService {
       return _envApiUrl.trim();
     }
     if (kIsWeb) {
-      return 'https://vms-backend-qfgi.onrender.com';
+      return Uri.base.origin;
     }
     if (defaultTargetPlatform == TargetPlatform.android) {
       return 'http://10.0.2.2:8080';

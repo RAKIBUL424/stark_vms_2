@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+const double webDashboardHeaderHeight = 76;
+const double webDashboardHeaderDividerHeight = 1;
+
 class WebSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelectIndex;
@@ -9,6 +12,7 @@ class WebSidebar extends StatelessWidget {
   final bool isDarkMode;
   final bool isBackendOnline;
   final int docAlertCount;
+  final bool showHeaderDivider;
 
   const WebSidebar({
     super.key,
@@ -20,6 +24,7 @@ class WebSidebar extends StatelessWidget {
     required this.isDarkMode,
     required this.isBackendOnline,
     this.docAlertCount = 0,
+    this.showHeaderDivider = true,
   });
 
   @override
@@ -52,7 +57,7 @@ class WebSidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            height: 76,
+            height: webDashboardHeaderHeight,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             alignment: Alignment.centerLeft,
             child: Row(
@@ -95,11 +100,14 @@ class WebSidebar extends StatelessWidget {
             ),
           ),
 
-          Divider(
-            height: 1,
-            thickness: 1,
-            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
-          ),
+          if (showHeaderDivider)
+            Divider(
+              height: webDashboardHeaderDividerHeight,
+              thickness: 1,
+              color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+            )
+          else
+            const SizedBox(height: webDashboardHeaderDividerHeight),
           const SizedBox(height: 12),
 
           Expanded(

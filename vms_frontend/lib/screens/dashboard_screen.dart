@@ -516,38 +516,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
           isDarkMode: widget.isDarkMode,
           isBackendOnline: _isBackendOnline,
           docAlertCount: docAlerts,
+          showHeaderDivider: !isDesktop,
         );
 
         return Scaffold(
           drawer: isDesktop ? null : Drawer(child: sidebar),
-          body: Row(
+          body: Stack(
             children: [
-              if (isDesktop) sidebar,
-              Expanded(
-                child: Column(
-                  children: [
-                    _buildTopWebHeader(context, isDesktop, isDark),
-                    Divider(
-                      height: 1,
+              Row(
+                children: [
+                  if (isDesktop) sidebar,
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildTopWebHeader(context, isDesktop, isDark),
+                        if (isDesktop)
+                          const SizedBox(height: webDashboardHeaderDividerHeight)
+                        else
+                          Divider(
+                            height: webDashboardHeaderDividerHeight,
+                            thickness: 1,
+                            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                          ),
+                        Expanded(
+                          child: RefreshIndicator(
+                            onRefresh: _refreshAll,
+                            child: SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.all(24),
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 1320),
+                                child: _buildCurrentTabContent(context, isDark),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (isDesktop)
+                Positioned(
+                  top: webDashboardHeaderHeight,
+                  left: 0,
+                  right: 0,
+                  child: IgnorePointer(
+                    child: Divider(
+                      height: webDashboardHeaderDividerHeight,
                       thickness: 1,
                       color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
                     ),
-                    Expanded(
-                      child: RefreshIndicator(
-                        onRefresh: _refreshAll,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(24),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1320),
-                            child: _buildCurrentTabContent(context, isDark),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
             ],
           ),
         );
@@ -567,7 +588,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ];
 
     return Container(
-      height: 76,
+      height: webDashboardHeaderHeight,
       padding: const EdgeInsets.symmetric(horizontal: 24),
       alignment: Alignment.center,
       color: Theme.of(context).cardTheme.color,
