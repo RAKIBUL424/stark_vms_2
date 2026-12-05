@@ -3,12 +3,12 @@
 [build]
   base = "vms_frontend"
   publish = "build/web"
-  command = "flutter build web --release --dart-define=API_URL=https://vms-backend-qfgi.onrender.com"
+  command = "flutter build web --release --dart-define=API_URL=https://vms-backend-k8kn.onrender.com"
 
 # Reverse-proxy /api calls to backend on Render (eliminates CORS and mixed-content issues)
 [[redirects]]
   from = "/api/*"
-  to = "https://vms-backend-qfgi.onrender.com/api/:splat"
+  to = "https://vms-backend-k8kn.onrender.com/api/:splat"
   status = 200
   force = true
 
