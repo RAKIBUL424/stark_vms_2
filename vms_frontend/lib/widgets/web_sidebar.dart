@@ -52,7 +52,9 @@ class WebSidebar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            height: 76,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            alignment: Alignment.centerLeft,
             child: Row(
               children: [
                 Container(
@@ -93,7 +95,11 @@ class WebSidebar extends StatelessWidget {
             ),
           ),
 
-          const Divider(height: 1),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+          ),
           const SizedBox(height: 12),
 
           Expanded(

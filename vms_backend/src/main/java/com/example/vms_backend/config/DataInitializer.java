@@ -57,7 +57,7 @@ public class DataInitializer {
 
                 DriverResponse d1 = createDriver(driverService, "Marcus Vance", "DL-NY-884210", today.plusMonths(14), "+1-555-0142", "marcus.vance@starkfleet.io", "420 Madison Ave, New York", DriverStatus.ACTIVE, "EV specialist & senior executive driver");
                 DriverResponse d2 = createDriver(driverService, "Elena Rostova", "DL-CA-773194", today.plusDays(18), "+1-555-0189", "elena.rostova@starkfleet.io", "880 Sunset Blvd, Los Angeles", DriverStatus.ACTIVE, "Commercial heavy-duty certified");
-                DriverResponse d3 = createDriver(driverService, "Tariq Rahman", "DL-TX-552018", today.plusMonths(9), "+1-555-0174", "tariq.rahman@starkfleet.io", "120 Congress Ave, Austin", DriverStatus.ACTIVE, "Regional logistics operator");
+                DriverResponse d3 = createDriver(driverService, "Jon Doe", "DL-TX-552018", today.plusMonths(9), "+1-555-0174", "jon.doe@starkfleet.io", "120 Congress Ave, Austin", DriverStatus.ACTIVE, "Regional logistics operator");
                 DriverResponse d4 = createDriver(driverService, "Sophia Chen", "DL-WA-339104", today.minusDays(5), "+1-555-0166", "sophia.chen@starkfleet.io", "500 Pike St, Seattle", DriverStatus.ON_LEAVE, "License renewal in progress");
 
                 VehicleResponse v1 = createVehicle(vehicleService, "STK-2024-01", "Tesla", "Model 3", 2024, VehicleStatus.ACTIVE, d1.getId());

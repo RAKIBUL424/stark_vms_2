@@ -527,7 +527,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   children: [
                     _buildTopWebHeader(context, isDesktop, isDark),
-                    const Divider(height: 1),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: isDark ? const Color(0xFF1E293B) : const Color(0xFFE2E8F0),
+                    ),
                     Expanded(
                       child: RefreshIndicator(
                         onRefresh: _refreshAll,
@@ -563,7 +567,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     ];
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+      height: 76,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      alignment: Alignment.center,
       color: Theme.of(context).cardTheme.color,
       child: Row(
         children: [
